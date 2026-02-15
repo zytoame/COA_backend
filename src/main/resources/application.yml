@@ -1,0 +1,177 @@
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/coa_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&connectTimeout=3000&socketTimeout=60000&tcpKeepAlive=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:APTX4869}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      validation-timeout: 5000
+      idle-timeout: 600000
+      max-lifetime: 1200000
+      keepalive-time: 300000
+      connection-test-query: SELECT 1
+
+  # Redis
+  data:
+    redis:
+      host: ${REDIS_HOST:192.168.1.74}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis@pumen}
+      database: ${REDIS_DATABASE:2}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# MQTT 配置
+  mqtt:
+    enabled: false
+    url: tcp://broker.emqx.io:1883
+    client-id: ${random.uuid}
+    sub-topic: coa/glycation,coa/thalassemia
+
+# Socket 服务配置
+  socket:
+    port: ${SOCKET_PORT:20001}
+    enabled: false
+    host: ${SOCKET_HOST:10.0.44.120}
+
+# 设备连接配置（前端 /device-config 使用）
+device-config:
+  socket:
+    retry-enabled: true
+    retry-delay-seconds: 2
+    connect-timeout-ms: 2000
+    read-timeout-seconds: 10
+    idle-reconnect-seconds: 3600
+
+
+
+# MyBatis Plus
+mybatis-plus:
+  # mapper xml
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.lifotronic.coa1.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # 启用枚举处理器
+    default-enum-type-handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+    #  开发时启用SQL日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    cache-enabled: true
+
+  global-config:
+    db-config:
+      id-type: auto
+      enum-column-style: code
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Swagger OpenAPI 3 配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui/index.html
+    url: /v3/api-docs
+    operations-sorter: method
+    tags-sorter: alpha
+  packages-to-scan: com.lifotronic.coa.controller
+  paths-to-match: /api/**
+
+# 企业微信配置
+wecom:
+  # CorpID
+  corp-id: ${WECOM_CORP_ID}
+
+  # AgentId
+  agent-id: ${WECOM_AGENT_ID}
+
+  # RedirectURL
+  redirect-url: ${WECOM_REDIRECT_URL:http://ai.lifotronic.com:9603/coaAdmin/callback}
+
+  # corpSecret
+  corp-secret: ${WECOM_CORP_SECRET}
+
+
+# sap 配置
+sap:
+  enabled: ${SAP_ENABLED:true}
+  eager-init: true
+  config:
+    destination:
+      prod:
+        # 应用服务器
+        ashost: ${SAP_ASHOST:192.168.1.47}
+        # 系统编号
+        sysnr: ${SAP_SYSNR:00}
+        # 集团
+        client: ${SAP_CLIENT:800}
+        # 系统标识
+        system_id: ${SAP_SYSTEM_ID:PMP}
+        # 用户名
+        user: ${SAP_USER:INTERFACE}
+        # 密码
+        passwd: ${SAP_PASSWORD:}
+        # 最大连接数
+        #pool:
+        #  capacity:
+        # 最大连接线程
+        #  peak_limit: ${SAP_PEAK_LIMIT:}
+        # SAP ROUTER
+        #  saprouter: ${SAP_SAP_ROUTER:}
+
+# 拦截器配置
+auth:
+  include-paths:
+    - "/api/**"
+  exclude-paths:
+    - "/api/wecom-login/**"
+    - "/api/wecom/auth/**"
+    - "/api/user/refresh"
+    # swagger
+    - "/swagger-ui.html"
+    - "/swagger-ui/**"
+    - "/v3/api-docs/**"
+    - "/webjars/**"
+    - "/swagger-resources/**"
+    # 静态资源
+    - "/css/**"
+    - "/js/**"
+    - "/images/**"
+    - "/static/**"
+    - "/error"
+    # OA/CRM 对接接口（换取短期token）
+    - "/api/oa/**"
+
+# 文件存储路径配置
+file:
+  storage:
+    report-path: ${REPORT_PATH:/data/reports}
+    signature-path: ${SIGNATURE_PATH:/data/signatures}
+
+# 第三方接口-电子签名配置
+signature:
+  third-party:
+    get-multiple-images-bytes-url: http://anti-bug.lifotronic.com:9601/QM/sign/admin/getMultipleImagesBytes
+    connect-timeout-ms: ${SIGNATURE_THIRD_PARTY_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${SIGNATURE_THIRD_PARTY_READ_TIMEOUT_MS:10000}
+
+# OA认证配置
+oa:
+  auth:
+    secret: ${OA_AUTH_SECRET:}
+    token-ttl-minutes: ${OA_AUTH_TOKEN_TTL_MINUTES:10}
+    timestamp-window-seconds: ${OA_AUTH_TIMESTAMP_WINDOW_SECONDS:60}

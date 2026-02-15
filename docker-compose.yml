@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  coa-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - DOCKER_BUILDKIT=1
+    image: coa1-backend:latest
+    ports:
+      - "9333:8080"
+    networks:
+      - lifotronic
+    env_file:
+      - .env
+    environment:
+      SERVER_PORT: "${SERVER_PORT:-8080}"
+      DB_URL: "${DB_URL}"
+      DB_USERNAME: "${DB_USERNAME}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      REDIS_HOST: "${REDIS_HOST}"
+      REDIS_PORT: "${REDIS_PORT}"
+      REDIS_PASSWORD: "${REDIS_PASSWORD}"
+      REDIS_DATABASE: "${REDIS_DATABASE}"
+      WECOM_CORP_ID: "${WECOM_CORP_ID}"
+      WECOM_AGENT_ID: "${WECOM_AGENT_ID}"
+      WECOM_CORP_SECRET: "${WECOM_CORP_SECRET}"
+      WECOM_REDIRECT_URL: "${WECOM_REDIRECT_URL:-http://ai.lifotronic.com:9603/coaAdmin/callback}"
+      REPORT_PATH: "${REPORT_PATH}"
+      SIGNATURE_PATH: "/app/data/signatures"
+    volumes:
+      - /data/coaSystem/data:/app/data
+      - /data/sap:/usr/local/sapjco/lib
+      - /usr/share/fonts:/usr/share/fonts:ro
+      - /etc/fonts:/etc/fonts:ro
+    restart: unless-stopped
+
+networks:
+  lifotronic:
+    name: lifotronic  # 连接到名为 'host' 的网络
+    external: true
